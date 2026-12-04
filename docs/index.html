@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UMD-EPUB 一键转换 — 把 .umd 拖进去，出来一本完整的 EPUB</title>
+<meta name="description" content="Windows 上的 UMD 转 EPUB 一键工具：拖拽即转，自带转换内核，自动补齐封面与插图，零依赖、全本地、支持批量。">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+  :root{
+    --paper:#f7f4ee;
+    --paper-2:#f1ece2;
+    --surface:#ffffff;
+    --ink:#1b1a17;
+    --ink-2:#3a3833;
+    --muted:#6c665c;
+    --line:#e4ddcf;
+    --line-2:#d6cdba;
+    --accent:#b4472e;
+    --accent-soft:#f8e9e3;
+    --teal:#2f6f6a;
+    --teal-soft:#e6f0ee;
+    --shadow:0 1px 2px rgba(27,26,23,.04), 0 12px 32px -12px rgba(27,26,23,.14);
+    --radius:14px;
+    --max:1080px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font:16px/1.75 system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(900px 420px at 78% -6%, rgba(180,71,46,.09), transparent 62%),
+      radial-gradient(700px 380px at 6% 12%, rgba(47,111,106,.07), transparent 60%);
+  }
+  a{color:inherit}
+  .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 24px;position:relative;z-index:1}
+  header.top{
+    position:sticky;top:0;z-index:20;
+    backdrop-filter:saturate(140%) blur(10px);
+    background:rgba(247,244,238,.86);
+    border-bottom:1px solid rgba(228,221,207,.9);
+  }
+  .nav{display:flex;align-items:center;gap:18px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+  .brand img{width:26px;height:26px;display:block}
+  .brand span{font-size:15px}
+  .nav nav{margin-left:auto;display:flex;gap:4px;align-items:center}
+  .nav nav a{
+    text-decoration:none;font-size:14px;color:var(--muted);padding:7px 11px;border-radius:8px;
+    transition:color .18s, background .18s;
+  }
+  .nav nav a:hover{color:var(--ink);background:rgba(0,0,0,.04)}
+  .nav nav a.active{color:var(--accent);background:var(--accent-soft)}
+  .nav .ghost{
+    margin-left:8px;font-size:13.5px;font-weight:600;text-decoration:none;
+    border:1px solid var(--line-2);border-radius:9px;padding:7px 13px;background:var(--surface);
+    transition:border-color .18s, transform .18s;
+  }
+  .nav .ghost:hover{border-color:var(--ink);transform:translateY(-1px)}
+  @media (max-width:820px){ .nav nav a:not(.ghost){display:none} }
+
+  /* ---------- hero ---------- */
+  .hero{padding:76px 0 26px}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:56px;align-items:center}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;
+    letter-spacing:.04em;color:var(--accent);background:var(--accent-soft);
+    border:1px solid rgba(180,71,46,.16);padding:5px 11px;border-radius:999px;
+  }
+  .eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:block}
+  h1{
+    font-size:clamp(32px,4.6vw,52px);line-height:1.22;letter-spacing:-.025em;
+    margin:20px 0 18px;font-weight:750;
+  }
+  h1 em{
+    font-style:normal;color:var(--accent);white-space:nowrap;
+    text-decoration:underline;
+    text-decoration-color:rgba(180,71,46,.3);
+    text-decoration-thickness:.085em;
+    text-underline-offset:.13em;
+  }
+  .lede{font-size:17px;color:var(--ink-2);max-width:34em;margin:0 0 26px}
+  .lede strong{color:var(--ink);font-weight:650}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:650;font-size:15px;
+    padding:11px 18px;border-radius:11px;border:1px solid transparent;transition:transform .18s, box-shadow .18s, background .18s;
+  }
+  .btn.primary{background:var(--ink);color:#fdfaf4;box-shadow:0 8px 20px -10px rgba(27,26,23,.7)}
+  .btn.primary:hover{transform:translateY(-1px);box-shadow:0 12px 26px -12px rgba(27,26,23,.75)}
+  .btn.plain{border-color:var(--line-2);background:var(--surface);color:var(--ink)}
+  .btn.plain:hover{border-color:var(--ink);transform:translateY(-1px)}
+  .facts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:22px;font-size:13px;color:var(--muted)}
+  .facts span{display:inline-flex;align-items:center;gap:6px}
+  .facts b{color:var(--ink);font-weight:650}
+  .tick{color:var(--teal);font-weight:700}
+
+  /* mock windows */
+  .mock{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .mock-bar{
+    display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#fdfbf7,#f8f4ec);
+  }
+  .mock-bar i{width:9px;height:9px;border-radius:50%;background:#ddd4c3;display:block}
+  .mock-bar i:nth-child(1){background:#e5a99a}
+  .mock-bar i:nth-child(2){background:#e8d3a0}
+  .mock-bar i:nth-child(3){background:#b8cfc1}
+  .mock-bar em{font-style:normal;font-size:12px;color:var(--muted);margin-left:8px;letter-spacing:.02em}
+  .files{padding:10px}
+  .frow{
+    display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;font-size:13.5px;
+  }
+  .frow + .frow{margin-top:2px}
+  .frow .ico{
+    width:26px;height:30px;border-radius:5px;display:grid;place-items:center;
+    font-size:10.5px;font-weight:800;letter-spacing:.02em;flex:none;
+    background:#efe9dc;color:var(--muted);border:1px solid var(--line-2);
+  }
+  .frow .ico.umd{background:#ece7db;color:#7a7263}
+  .frow .ico.bat{background:#1f2430;color:#e8e3d6;border-color:#1f2430;font-family:ui-monospace,Consolas,monospace;font-size:11px}
+  .frow .ico.epub{background:var(--teal-soft);color:#256059;border-color:#c9ded9}
+  .frow .name{font-weight:600}
+  .frow .size{margin-left:auto;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+  .frow.target{
+    border:1.5px dashed var(--accent);background:linear-gradient(180deg,#fdf3ef,#fbece6);
+    position:relative;
+  }
+  .frow.target .badge{
+    margin-left:auto;font-size:11.5px;font-weight:700;color:#fff;background:var(--accent);
+    padding:2px 9px;border-radius:999px;animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(180,71,46,.35)}50%{box-shadow:0 0 0 6px rgba(180,71,46,0)}}
+  .frow.new{background:var(--teal-soft);border:1px solid #cfe3df}
+  .frow.new .tag{
+    font-size:11px;font-weight:700;color:#256059;border:1px solid #b9d6d0;border-radius:6px;
+    padding:1px 7px;margin-left:8px;background:#fff;
+  }
+  .frow.new .size{margin-left:auto}
+  .caption{font-size:12.5px;color:var(--muted);margin:12px 2px 0;text-align:center}
+  @media (max-width:900px){ .hero-grid{grid-template-columns:1fr;gap:36px} .hero{padding-top:48px} }
+
+  /* ---------- terminal ---------- */
+  .term{
+    margin:34px auto 0;background:#1e1c19;border-radius:14px;overflow:hidden;
+    box-shadow:0 20px 46px -22px rgba(27,26,23,.6);border:1px solid #2b2823;
+  }
+  .term-bar{
+    display:flex;align-items:center;gap:8px;padding:9px 14px;background:#26231f;
+    border-bottom:1px solid #322e28;
+  }
+  .term-bar i{width:8px;height:8px;border-radius:50%;background:#4c463c;display:block}
+  .term-bar em{font-style:normal;font-size:11.5px;color:#a49b8c;margin-left:6px;letter-spacing:.04em}
+  .term pre{
+    margin:0;padding:18px 20px;overflow:auto;color:#e6dfd2;
+    font:12.5px/1.85 ui-monospace,SFMono-Regular,Consolas,"Cascadia Mono",monospace;
+  }
+  .term .dim{color:#8e8577}
+  .term .ok{color:#8fd0b8}
+  .term .hot{color:#e8b48f}
+  .term .sep{color:#5b5449}
+
+  /* ---------- sections ---------- */
+  section{padding:70px 0;position:relative;scroll-margin-top:72px}
+  .sec-head{max-width:44em;margin-bottom:34px}
+  .kicker{
+    font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);
+    display:flex;align-items:center;gap:10px;
+  }
+  .kicker::after{content:"";height:1px;flex:1;max-width:60px;background:var(--line-2)}
+  h2{font-size:clamp(25px,3.2vw,34px);line-height:1.3;letter-spacing:-.02em;margin:12px 0 12px;font-weight:730}
+  .sec-head p{margin:0;color:var(--muted);font-size:15.5px}
+  .rule{height:1px;background:var(--line);margin:0}
+
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+    box-shadow:0 1px 2px rgba(27,26,23,.03);transition:transform .2s, box-shadow .2s, border-color .2s;
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--line-2)}
+  .card h3{margin:0 0 8px;font-size:16.5px;letter-spacing:-.01em}
+  .card p{margin:0;font-size:14px;color:var(--muted);line-height:1.7}
+  .card .mark{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;margin-bottom:14px;
+    font-size:15px;font-weight:800;
+  }
+  .mark.bad{background:#f7e1dc;color:#9c3a24}
+  .mark.good{background:var(--teal-soft);color:#256059}
+  @media (max-width:880px){ .cards{grid-template-columns:1fr} }
+
+  /* flow */
+  .flow{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr) 30px minmax(0,1.15fr) 30px minmax(0,1fr);align-items:stretch;gap:0}
+  .node{
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 16px 15px;
+    display:flex;flex-direction:column;gap:5px;box-shadow:0 1px 2px rgba(27,26,23,.03);
+  }
+  .node .tag{
+    font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;
+  }
+  .node strong{font-size:14.5px;letter-spacing:-.01em}
+  .node em{font-style:normal;font-size:12.3px;color:var(--muted);line-height:1.55}
+  .node.out{background:var(--teal-soft);border-color:#cfe3df}
+  .node.out .tag{color:#3c7d76}
+  .arrow{display:grid;place-items:center;color:#a99d87;font-size:17px;line-height:1}
+  @media (max-width:880px){
+    .flow{grid-template-columns:1fr}
+    .arrow{height:22px;transform:rotate(90deg)}
+  }
+
+  .compare{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:34px;
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface);
+  }
+  .compare > div{padding:24px 26px}
+  .compare .left{border-right:1px solid var(--line);background:linear-gradient(180deg,#fcfaf6,#faf7f1)}
+  .compare h4{margin:0 0 14px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .compare ul{margin:0;padding:0;list-style:none;font-size:14.2px}
+  .compare li{display:flex;gap:10px;padding:7px 0;color:var(--ink-2);line-height:1.65}
+  .compare li b{flex:none;width:16px;text-align:center;font-weight:800}
+  .compare .left li b{color:#b0573c}
+  .compare .right li b{color:var(--teal)}
+  @media (max-width:780px){ .compare{grid-template-columns:1fr} .compare .left{border-right:0;border-bottom:1px solid var(--line)} }
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--radius)}
+  .table-wrap table{min-width:560px}
+  @media (max-width:720px){
+    .wrap{padding:0 18px}
+    section{padding:52px 0}
+    .hero{padding-top:40px}
+    .step{grid-template-columns:38px minmax(0,1fr);gap:14px;padding:18px}
+    .step .num{width:32px;height:32px;font-size:13.5px}
+    .note{flex-wrap:wrap}
+    .note b{white-space:nowrap}
+    .declare{padding:22px 20px}
+    .compare > div{padding:18px 20px}
+    table{font-size:13px}
+    th,td{padding:10px 12px}
+  }
+
+  /* steps */
+  .steps{counter-reset:s;display:grid;gap:14px}
+  .step{
+    display:grid;grid-template-columns:52px minmax(0,1fr);gap:20px;align-items:start;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;
+  }
+  .step .num{
+    counter-increment:s;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+    background:var(--ink);color:#fdfaf4;font-weight:700;font-size:15px;margin-top:2px;
+  }
+  .step .num::before{content:counter(s,decimal-leading-zero)}
+  .step h3{margin:0 0 8px;font-size:17px;letter-spacing:-.01em}
+  .step p{margin:0 0 12px;color:var(--muted);font-size:14.5px}
+  .step p:last-child{margin-bottom:0}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Consolas,"Cascadia Mono",monospace;
+    font-size:.9em;background:var(--paper-2);border:1px solid var(--line);
+    border-radius:5px;padding:1px 5px;color:#433f37;
+  }
+  .code{
+    position:relative;background:#fbf8f2;border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;margin:0;overflow:auto;max-width:100%;
+  }
+  .code pre{
+    margin:0;font:12.8px/1.8 ui-monospace,SFMono-Regular,Consolas,"Cascadia Mono",monospace;
+    color:#3d3931;white-space:pre;
+  }
+  .copy{
+    position:absolute;top:8px;right:8px;font:600 11.5px/1 system-ui,"Microsoft YaHei",sans-serif;
+    color:var(--muted);background:var(--surface);border:1px solid var(--line-2);border-radius:6px;
+    padding:5px 9px;cursor:pointer;opacity:0;transition:opacity .2s,color .2s,border-color .2s;
+  }
+  .code:hover .copy,.copy:focus-visible{opacity:1}
+  .copy:hover{color:var(--ink);border-color:var(--ink)}
+  .copy.done{color:var(--teal);border-color:#bcd8d2}
+  .note{
+    display:flex;gap:10px;font-size:13.5px;color:var(--ink-2);
+    background:#fdf6ec;border:1px solid #eadcc2;border-radius:10px;padding:12px 14px;margin-top:14px;
+  }
+  .note b{color:#8a5a1e;flex:none}
+
+  /* source */
+  .inline-link{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(180,71,46,.35)}
+  .inline-link:hover{border-color:var(--accent)}
+  .src-url{
+    display:inline-block;margin-top:10px;font:12.8px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;
+    color:var(--ink-2);text-decoration:none;background:var(--surface);
+    border:1px solid var(--line-2);border-radius:8px;padding:6px 10px;
+  }
+  .src-url:hover{border-color:var(--accent);color:var(--accent)}
+  .code.url pre{white-space:pre-wrap;overflow-wrap:break-word;font-size:12.2px}
+  .src-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+  .src-side{display:grid;gap:12px}
+  .side-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px 19px}
+  .side-card h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
+  .side-card .dot{width:7px;height:7px;border-radius:50%;flex:none;display:block}
+  .side-card .dot.warn{background:#c9694a}
+  .side-card .dot.ok{background:var(--teal)}
+  .side-card p{margin:0;font-size:13.3px;color:var(--muted);line-height:1.72}
+  @media (max-width:900px){ .src-grid{grid-template-columns:1fr} }
+
+  /* features */
+  .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .feat article{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+  }
+  .feat .ico{
+    width:34px;height:34px;border-radius:9px;display:grid;place-items:center;margin-bottom:14px;
+    background:var(--paper-2);border:1px solid var(--line);
+  }
+  .feat .ico svg{width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .feat h3{margin:0 0 6px;font-size:15.5px}
+  .feat p{margin:0;font-size:13.8px;color:var(--muted);line-height:1.7}
+  @media (max-width:880px){ .feat{grid-template-columns:1fr 1fr} }
+  @media (max-width:560px){ .feat{grid-template-columns:1fr} }
+
+  /* table */
+  table{width:100%;border-collapse:collapse;background:var(--surface);font-size:14px;
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#fbf8f2;font-weight:700}
+  tr:last-child td{border-bottom:0}
+  td code{font-size:12.6px}
+
+  /* faq */
+  details{
+    background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:0;margin-bottom:10px;
+    overflow:hidden;
+  }
+  details[open]{border-color:var(--line-2);box-shadow:0 8px 24px -18px rgba(27,26,23,.5)}
+  summary{
+    cursor:pointer;padding:15px 18px;font-weight:600;font-size:14.8px;list-style:none;
+    display:flex;align-items:center;gap:12px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::before{
+    content:"+";flex:none;width:18px;height:18px;border-radius:5px;display:grid;place-items:center;
+    background:var(--paper-2);color:var(--muted);font-weight:700;font-size:13px;transition:transform .2s,background .2s;
+  }
+  details[open] summary::before{content:"−";background:var(--accent-soft);color:var(--accent)}
+  details .body{padding:0 18px 16px 48px;color:var(--muted);font-size:14px;line-height:1.75}
+  details .body p{margin:0 0 8px}
+  details .body p:last-child{margin:0}
+
+  /* closing */
+  .declare{
+    background:linear-gradient(180deg,#fbf8f2,#f7f2e8);border:1px solid var(--line);
+    border-radius:16px;padding:30px 32px;
+  }
+  .declare h2{margin-top:0;font-size:22px}
+  .declare p{color:var(--muted);font-size:14.2px;margin:0 0 10px}
+  .declare p:last-child{margin-bottom:0}
+  .declare a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(180,71,46,.3)}
+  .declare a:hover{border-color:var(--accent)}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 46px;font-size:13px;color:var(--muted)}
+  footer .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+  footer .brand{font-size:13.5px;color:var(--ink)}
+  footer a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line-2)}
+  footer a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top"><img src="assets/logo.svg" alt=""><span>UMD-EPUB 一键转换</span></a>
+    <nav>
+      <a href="#problem">它解决什么</a>
+      <a href="#start">三步上手</a>
+      <a href="#source">拿 UMD</a>
+      <a href="#why">亮点</a>
+      <a href="#how">原理</a>
+      <a href="#advanced">进阶</a>
+      <a href="#faq">常见问题</a>
+      <!-- 部署前把下面的仓库地址换成你自己的 -->
+      <a class="ghost" href="https://github.com/your-name/UMD-EPUB-OneClick" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow"><i></i>Windows 10 / 11 · 只需 Python 3</span>
+        <h1>把 .umd 拖进去，<br>出来一本<em>完整的</em> EPUB</h1>
+        <p class="lede">
+          老电子书打不开、插画全丢、封面没有、命令记不住——这些事一次解决。
+          拖拽即转，默认补齐封面与插图，<strong>全程在你自己的电脑上完成</strong>。
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="#start">三步上手 →</a>
+          <a class="btn plain" href="#problem">先看它解决什么</a>
+        </div>
+        <div class="facts">
+          <span><b class="tick">✓</b> 零依赖，不用 pip</span>
+          <span><b class="tick">✓</b> 支持批量</span>
+          <span><b class="tick">✓</b> 离线也能转</span>
+          <span><b class="tick">✓</b> 中文路径无忧</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="mock" role="img" aria-label="拖动 UMD 文件到 bat 上，生成带封面和插图的 EPUB">
+          <div class="mock-bar"><i></i><i></i><i></i><em>D:\books</em></div>
+          <div class="files">
+            <div class="frow">
+              <span class="ico umd">UMD</span>
+              <span class="name">2451.umd</span>
+              <span class="size">220 KB · 无图</span>
+            </div>
+            <div class="frow target">
+              <span class="ico bat">&gt;_</span>
+              <span class="name">一键转换.bat</span>
+              <span class="badge">拖到这里</span>
+            </div>
+            <div class="frow new">
+              <span class="ico epub">EPUB</span>
+              <span class="name">2451.epub</span>
+              <span class="tag">新生成</span>
+              <span class="size">3.4 MiB</span>
+            </div>
+          </div>
+        </div>
+        <p class="caption">示意图：一次拖拽，从"只有文字"变成"有封面、有插图的一本书"</p>
+      </div>
+    </div>
+
+    <div class="term">
+      <div class="term-bar"><i></i><i></i><i></i><em>命令提示符 — 一键转换</em></div>
+<pre><span class="dim">============================================================</span>
+  UMD 转 EPUB 一键转换
+  模式：联网补齐封面 + 插图
+<span class="dim">============================================================</span>
+
+<span class="dim">------------------------------------------------------------</span>
+正在转换：2451.umd
+<span class="dim">------------------------------------------------------------</span>
+书名: 「凭你也想讨伐魔王？」被勇者小队逐出队伍，只好在王都自在过活  作者: kiki
+写出: D:\books\2451.epub (37 章, 3.4 MiB)
+<span class="ok">封面: 已从轻小说文库抓取</span>
+<span class="ok">插图: 84 张(已写入 EPUB)</span>
+
+<span class="dim">============================================================</span>
+<span class="hot"> 转换结束：成功 1 个，失败 0 个，跳过 0 个</span>
+ 生成的 .epub 与原 UMD 在同一个文件夹，文件名相同
+<span class="dim">============================================================</span></pre>
+    </div>
+  </div>
+
+  <div class="wrap"><div class="rule"></div></div>
+
+  <!-- PROBLEM -->
+  <section id="problem">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker">它解决什么</div>
+        <h2>UMD 是个 2005 年的格式，可你的书还在里面</h2>
+        <p>UMD 是掌上书院那个年代的产物，今天几乎没有阅读器还认它。而把它转成 EPUB 这件事，本来有三道坎。</p>
+      </div>
+
+      <div class="cards reveal">
+        <div class="card">
+          <div class="mark bad">✕</div>
+          <h3>打不开，或者排版散架</h3>
+          <p>多看、微信读书、Apple Books、Kindle 的转换链都不吃 UMD。硬塞进去，不是报错就是章节乱成一团。</p>
+        </div>
+        <div class="card">
+          <div class="mark bad">✕</div>
+          <h3>插画不见了</h3>
+          <p>UMD 文件里根本没有图片数据，正文只剩 <code>（插图003）</code> 这样的文字占位符。转完是一本"纯文字版"。</p>
+        </div>
+        <div class="card">
+          <div class="mark bad">✕</div>
+          <h3>命令记不住</h3>
+          <p><code>--fetch-illustrations --book-id 2451 --force</code>——每次转换都得翻一次文档，还得先 cd 到正确目录。</p>
+        </div>
+      </div>
+
+      <div class="compare reveal">
+        <div class="left">
+          <h4>以前</h4>
+          <ul>
+            <li><b>✕</b><span>翻文档抄一长串参数，路径带空格就失败</span></li>
+            <li><b>✕</b><span>转完发现没封面、没插图，得再来一遍</span></li>
+            <li><b>✕</b><span>十本书写十遍，或者临时学个循环</span></li>
+            <li><b>✕</b><span>报错是英文栈，看不懂哪一步坏了</span></li>
+            <li><b>✕</b><span>在线转换网站：要把书上传给别人</span></li>
+          </ul>
+        </div>
+        <div class="right">
+          <h4>现在</h4>
+          <ul>
+            <li><b>✓</b><span>选中文件，拖到 bat 图标上，松手</span></li>
+            <li><b>✓</b><span>封面和插图默认就补，一步到位</span></li>
+            <li><b>✓</b><span>十个文件一起拖，坏的只影响它自己</span></li>
+            <li><b>✓</b><span>中文提示 + 一行汇总，还带退出码</span></li>
+            <li><b>✓</b><span>纯本地处理，除了补图不发任何请求</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="rule"></div></div>
+
+  <!-- STEPS -->
+  <section id="start">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker">三步上手</div>
+        <h2>从零到一本能读的 EPUB，只需要三步</h2>
+        <p>第一次配置大概两分钟，之后每次转换只要一次拖拽。</p>
+      </div>
+
+      <div class="steps">
+        <div class="step reveal">
+          <div class="num"></div>
+          <div>
+            <h3>装 Python（只需一次）</h3>
+            <p>到 <a href="https://www.python.org/downloads/" target="_blank" rel="noopener" style="color:var(--accent)">python.org</a> 下载 Python 3，安装第一屏<strong>务必勾选</strong> <code>Add python.exe to PATH</code>。</p>
+            <p>验证：按 <code>Win + R</code> 输入 <code>cmd</code>，敲下面这行，能看到版本号就行。</p>
+            <div class="code"><button class="copy" type="button">复制</button><pre>python --version</pre></div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="num"></div>
+          <div>
+            <h3>下载并解压</h3>
+            <p>本页右上角 <strong>Code → Download ZIP</strong>，解压到任意位置（例如 <code>D:\tools\UMD-EPUB-OneClick</code>）。解压后应该同时看到 <code>converter\</code> 和三个 <code>.bat</code>——<strong>这就是完整工具，不用再联网补任何东西</strong>。</p>
+            <p>不确定环境是否就绪？双击 <code>检查环境.bat</code>，系统、Python、内核三项状态一次看清。</p>
+            <div class="note"><b>别只拷 .bat</b><span>外壳和内核是一套。缺了 <code>converter\</code> 会提示"没有找到转换内核"，从项目主页重新下整个压缩包即可。</span></div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="num"></div>
+          <div>
+            <h3>拖进去</h3>
+            <p>把 <code>.umd</code> 文件（一个或多个都行）拖到 <code>一键转换.bat</code> 的图标上松手。窗口会自动跑完，结束后按任意键关闭。</p>
+            <p>产物就在原文件旁边，同名 <code>.epub</code>。只想转纯文字、完全不联网？拖到 <code>一键转换-不联网.bat</code> 上。</p>
+            <div class="code"><button class="copy" type="button">复制</button><pre>2451.umd  ──拖拽──▶  2451.epub   （封面 ✓  插图 84 张 ✓）</pre></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note reveal" style="margin-top:18px">
+        <b>关于插图</b>
+        <span>轻小说文库提供的 UMD 不含图片，正文只有 <code>（插图003）</code> 这类占位符，真正的插画在站点"每卷末尾的插图章节页"。工具会按书号把图取回来，写进 EPUB 里对应的"第 N 卷 插图"章节——文件名是 <code>2451.umd</code> 时书号自动识别，不是纯数字就用命令行 <code>--book-id</code> 指定。</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="rule"></div></div>
+
+  <!-- SOURCE -->
+  <section id="source">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker">从哪拿 UMD</div>
+        <h2>先去轻小说文库，把 UMD 下载下来</h2>
+        <p>本工具只负责转换，不提供书。中文文本型 UMD 最常见的来源是轻小说文库——它的每个书目页都带「UMD 全本下载」，站点地址：</p>
+        <a class="src-url" href="https://www.wenku8.net/" target="_blank" rel="noopener">https://www.wenku8.net/</a>
+        <div class="cta" style="margin-top:18px">
+          <a class="btn primary" href="https://www.wenku8.net/" target="_blank" rel="noopener">打开轻小说文库 ↗</a>
+          <a class="btn plain" href="https://www.wenku8.net/book/2451.htm" target="_blank" rel="noopener">看书目页长什么样</a>
+        </div>
+      </div>
+
+      <div class="src-grid">
+        <div class="steps reveal">
+          <div class="step">
+            <div class="num"></div>
+            <div>
+              <h3>找到这本书的书目页</h3>
+              <p>在文库搜索书名，点进书目页。地址形如 <code>https://www.wenku8.net/book/2451.htm</code>，<strong>末尾那串数字就是书号</strong>——封面和插画全靠它定位。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="num"></div>
+            <div>
+              <h3>点「UMD全本下载」</h3>
+              <p>标题下面有一排下载入口：TXT 简繁分卷 / TXT 简繁全本 / <strong>UMD 全本下载</strong> / JAR 全本下载。选 UMD 那一个，地址形如：</p>
+              <div class="code url"><button class="copy" type="button">复制</button><pre>https://www.wenku8.net/modules/article/<wbr>packshow.php?id=2451&amp;<wbr>type=umd</pre></div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="num"></div>
+            <div>
+              <h3>登录，取回 .umd 文件</h3>
+              <p>下载页需要文库账号（免费注册），登录后才给下载链接。拿到的是 <code>.umd</code>；如果是压缩包，先解压出里面那一个。</p>
+              <p>把文件重命名成书号（<code>2451.umd</code>），插图就能自动对上；不想改名也行，转的时候用 <code>--book-id 2451</code> 指定。</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="src-side reveal">
+          <div class="side-card">
+            <h4><i class="dot warn"></i>文库的 UMD 没有图</h4>
+            <p>站点的 TXT / UMD / JAR 三种打包都只含正文，插画在站内单独的「插图章节页」里。所以下到的 UMD 一定是纯文字版——图片由本工具按书号回站补，不是文件坏了。</p>
+          </div>
+          <div class="side-card">
+            <h4><i class="dot warn"></i>只有 TXT，没有 UMD？</h4>
+            <p>部分书目只提供 TXT。用第三方 UMD 制作工具把 TXT 打成<strong>文本型</strong> UMD 再拖进来即可；别选漫画型，那类文件本工具不支持（会明确报错）。</p>
+          </div>
+          <div class="side-card">
+            <h4><i class="dot ok"></i>早就有一堆老 UMD</h4>
+            <p>掌上书院年代的文件、旧手机备份、网盘存档都能直接拖。书号对不上也没关系，用 <code>一键转换-不联网.bat</code> 纯本地转，正文照样完整。</p>
+          </div>
+          <div class="side-card">
+            <h4><i class="dot ok"></i>一定要用文库的 UMD 吗？</h4>
+            <p>不必。文件名是纯数字只是为了让工具自动认出书号；任何来源的文本型 UMD 都能转，只是没有文库插画可抓。</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="note reveal">
+        <b>提醒</b>
+        <span>站点的下载入口、登录要求、限速策略都可能调整，以站内实际页面为准。工具不下载书、也不绕过任何限制——书请自己登录后取得，并只在合法持有内容的前提下转换。</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="rule"></div></div>
+
+  <!-- WHY -->
+  <section id="why">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker">亮点</div>
+        <h2>该省的事都省掉，该有的控制都留着</h2>
+        <p>它不是"简化版"转换器，而是一套把默认值调对、开箱即用的完整工具。</p>
+      </div>
+
+      <div class="feat">
+        <article class="reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 0 1 3 3v11a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 5h-4a3 3 0 0 0-3 3v11a2.5 2.5 0 0 1 2.5-2.5H20z"/></svg></div>
+          <h3>默认就补齐封面与插图</h3>
+          <p>内核默认是纯文字转换，补图要额外加参数。这里默认打开——因为大多数人都是转完才发现没图，然后重来一遍。</p>
+        </article>
+        <article class="reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></div>
+          <h3>零依赖，离线可用</h3>
+          <p>只要系统里有 Python 3。不用 <code>pip install</code>，不用 Calibre、KindleGen、LibreOffice。断网也能完成纯本地转换。</p>
+        </article>
+        <article class="reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="13" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/></svg></div>
+          <h3>批量，且互不牵连</h3>
+          <p>一次拖十个文件，某个坏了只报那一个，其余照常转完，最后一行告诉你成功、失败、跳过各几个。</p>
+        </article>
+        <article class="reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg></div>
+          <h3>中文路径无忧</h3>
+          <p>控制台固定中文代码页，中文文件名、带空格的名字、极长的路径都测过，不会因为编码报错。</p>
+        </article>
+        <article class="reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>纯本地，不上传</h3>
+          <p>书始终在你电脑上。只有你主动用联网模式时，才会向站点请求封面和插画图片，正文从不外发。</p>
+        </article>
+        <article class="reveal">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="m8 6-5 6 5 6"/><path d="m16 6 5 6-5 6"/><path d="m13 5-3 14"/></svg></div>
+          <h3>可审计的纯文本</h3>
+          <p>全部是 <code>.bat</code> + Python 源码，右击用记事本就能读完逻辑。没有黑盒 exe，也没有后台服务。</p>
+        </article>
+      </div>
+
+      <div style="margin-top:34px" class="reveal">
+        <div class="table-wrap"><table>
+          <thead><tr><th>仓库文件</th><th>干什么</th></tr></thead>
+          <tbody>
+            <tr><td><code>一键转换.bat</code></td><td><strong>主入口。</strong>拖 <code>.umd</code> 进来：转 EPUB，并联网补封面、补插图</td></tr>
+            <tr><td><code>一键转换-不联网.bat</code></td><td>同样的界面，只做纯本地转换，一个网络请求都不发</td></tr>
+            <tr><td><code>检查环境.bat</code></td><td>出问题先点它：系统 / Python / 内核三项状态一次看清</td></tr>
+            <tr><td><code>converter\</code></td><td><strong>内置转换内核</strong>：UMD 解析、插图抓取、EPUB 打包，附单元测试</td></tr>
+            <tr><td><code>.cache\</code></td><td>插图与封面缓存，中断后重跑不重复下载</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="rule"></div></div>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker">工作原理</div>
+        <h2>一个 bat，加一个内置内核</h2>
+        <p>bat 只做三件事：找到 Python、找到内核、把文件路径和参数传过去。真正的解析、抓图、打包都在随仓库提供的 <code>converter\</code> 里，出问题容易定位，也好自己改。</p>
+      </div>
+
+      <div class="flow reveal">
+        <div class="node">
+          <span class="tag">输入</span>
+          <strong>.umd 文件</strong>
+          <em>文本型 UMD，轻小说文库等来源</em>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+          <span class="tag">外壳</span>
+          <strong>一键转换.bat</strong>
+          <em>定位 Python、传参、汇总结果</em>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+          <span class="tag">内核</span>
+          <strong>umd2epub.py</strong>
+          <em>解 zlib 正文与章节表 · 按书号补图 · 打包 EPUB</em>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node out">
+          <span class="tag">输出</span>
+          <strong>同名 .epub</strong>
+          <em>EPUB 2.0，兼容性优先，落在原文件旁</em>
+        </div>
+      </div>
+
+      <div class="note reveal" style="margin-top:18px">
+        <b>为什么不做成 exe？</b>
+        <span>打包成 exe 会变成一个没人能审查的黑盒，体积也大。纯文本的 bat + Python 源码，右击就能读完逻辑，想改参数随时改。</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="rule"></div></div>
+
+  <!-- ADVANCED -->
+  <section id="advanced">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker">进阶</div>
+        <h2>想自己控制参数，直接用命令行</h2>
+        <p>bat 只是把参数配好了。需要更细的控制时，<code>cd</code> 到 <code>converter</code> 目录敲命令即可。</p>
+      </div>
+
+      <div class="code reveal" style="margin-bottom:26px">
+        <button class="copy" type="button">复制</button>
+<pre>:: 抓插图，同时补封面
+python umd2epub.py 2451.umd --fetch-illustrations
+
+:: 文件名不是书号时，手动指定
+python umd2epub.py 我的小说.umd --fetch-illustrations --book-id 2451
+
+:: 只补封面（只发一个请求）
+python umd2epub.py 2451.umd --fetch-cover
+
+:: 只解析、看信息，不写文件
+python umd2epub.py 2451.umd --dry-run
+
+:: 批量转换，纯本地
+python umd2epub.py *.umd</pre>
+      </div>
+
+      <div class="reveal">
+        <div class="table-wrap"><table>
+          <thead><tr><th style="width:34%">参数</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><code>--fetch-illustrations</code></td><td>联网抓插图，同时补封面（仅轻小说文库来源有效）</td></tr>
+            <tr><td><code>--book-id N</code></td><td>指定书号，文件名不是纯数字时用</td></tr>
+            <tr><td><code>--force</code></td><td>覆盖已存在的同名 EPUB</td></tr>
+            <tr><td><code>--split-chars N</code></td><td>单个 XHTML 最大字符数，默认 20000，<code>0</code> 为不分片</td></tr>
+            <tr><td><code>--illustrations-cache DIR</code></td><td>插图缓存目录，默认在输入文件旁建 <code>.umd2epub-illustrations</code></td></tr>
+            <tr><td><code>--dry-run</code></td><td>只解析并打印书名、作者、章节数，不写文件</td></tr>
+          </tbody>
+        </table></div>
+        <p style="font-size:13.5px;color:var(--muted);margin:12px 2px 0">
+          退出码：<code>0</code> 成功 · <code>1</code> 读写错误 · <code>2</code> 用法错误 · <code>3</code> 文件损坏 · <code>4</code> 漫画型不支持 · <code>5</code> 输出已存在。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="rule"></div></div>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="kicker">常见问题</div>
+        <h2>大概率你想问的都在这里</h2>
+      </div>
+
+      <div class="reveal">
+        <details open>
+          <summary>双击 bat，窗口一闪就没了？</summary>
+          <div class="body"><p>先双击 <code>检查环境.bat</code>，它会告诉你缺什么。闪退基本只有三种原因：没装 Python、装了但没勾 PATH、没放转换器。</p></div>
+        </details>
+        <details>
+          <summary>文库的下载页打不开，或者提示要登录？</summary>
+          <div class="body"><p>UMD 下载链接需要文库账号（免费注册）。登录后回到书目页，重新点「UMD全本下载」；站点偶尔限速，隔几分钟再试。具体入口见上面的<a class="inline-link" href="#source">拿 UMD</a>。</p></div>
+        </details>
+        <details>
+          <summary>这本书只有 TXT，没有 UMD 下载？</summary>
+          <div class="body"><p>那就先用第三方 UMD 制作工具把 TXT 打成<strong>文本型</strong> UMD，再拖进本工具。本工具只认 <code>.umd</code>，不直接吃 TXT；打包时选漫画型的话会以退出码 4 报不支持。</p></div>
+        </details>
+        <details>
+          <summary>转出来没有插图，只提示"无法推断书号"？</summary>
+          <div class="body"><p>文件名不是纯数字。把文件改成书号（如 <code>2451.umd</code>），或者用命令行加 <code>--book-id 2451</code>。</p></div>
+        </details>
+        <details>
+          <summary>抓图很慢，正常吗？</summary>
+          <div class="body"><p>正常。单张图几百 KB，整本几十到上百张，十几分钟很常见。缓存目录默认就在工具旁的 <code>.cache\</code>，中断后重跑会跳过已下载的图。</p></div>
+        </details>
+        <details>
+          <summary>抓图失败会不会毁掉转换？</summary>
+          <div class="body"><p>不会。抓取失败只打印提示，然后按"无封面 / 无插图"继续生成 EPUB，本地解析与打包不受影响。</p></div>
+        </details>
+        <details>
+          <summary>支持漫画型 UMD 吗？</summary>
+          <div class="body"><p>不支持，遇到会明确报错（退出码 4），而不是产出一个"能打开但内容是坏的"文件。原因见 <code>converter\README.md</code>：该变体从未有公开规范，也没有可验证的样本。</p></div>
+        </details>
+        <details>
+          <summary>会把我的书上传到什么地方吗？</summary>
+          <div class="body"><p>不会。转换全程在本机完成；只有你主动使用联网补图模式时，才会向站点请求封面和插画的图片，正文从不外发。</p></div>
+        </details>
+        <details>
+          <summary>中文显示成乱码？</summary>
+          <div class="body"><p>bat 会把控制台切到中文代码页以保证提示正常。若终端被改成 UTF-8 且字体不支持中文，换用 Windows Terminal 或恢复默认字体即可；EPUB 文件内容本身不受影响。</p></div>
+        </details>
+        <details>
+          <summary>macOS / Linux 能用吗？</summary>
+          <div class="body"><p>bat 是 Windows 专用，但转换器本身跨平台：<code>python umd2epub.py 书.umd</code> 即可。</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="declare reveal">
+      <h2 style="font-size:20px;margin-bottom:14px">来源、许可与声明</h2>
+      <p><strong>项目沿革</strong>：转换内核来自 <a href="https://github.com/Bio-Laser/UMD_Converter" target="_blank" rel="noopener">Bio-Laser/UMD_Converter</a>（原作者 <strong>Bio-Laser</strong>，MIT），是个纯命令行工具。本项目由 <strong>evenenenn</strong> 在它之上加了拖拽外壳、默认补图、批量处理与中文提示，并把内核内置进 <code>converter\</code>。旧仓库仍可单独当 CLI 用。</p>
+      <p><strong>许可</strong>：整体以 MIT 发布，开头两行分别署名内核原作者 <code>Copyright (c) 2026 Bio-Laser</code> 与外壳作者 <code>Copyright (c) 2026 evenenenn</code>，详见仓库里的 <code>LICENSE</code> 与 <code>NOTICE.md</code>。内核的版权始终属于 Bio-Laser；再分发时请保留两份声明。</p>
+      <p>工具只做<strong>格式转换</strong>，不提供、不托管、不分发任何书籍内容；书籍与插图版权归原作者与出版方所有，请只在合法持有内容的前提下使用，不要二次分发转换结果。</p>
+      <p>页面示例统一使用轻小说文库书号 <code>2451</code> 的公开书目，只作演示，数值为示意。素材下载入口见<a class="inline-link" href="#source">从哪拿 UMD</a>。</p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap row">
+    <span class="brand">UMD-EPUB 一键转换 · MIT</span>
+    <span>
+      <a href="https://github.com/Bio-Laser/UMD_Converter" target="_blank" rel="noopener">内核来源</a> ·
+      <a href="https://www.wenku8.net/" target="_blank" rel="noopener">轻小说文库</a> ·
+      <a href="#top">回到顶部</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // 复制按钮
+  document.querySelectorAll('.code .copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.parentElement.querySelector('pre');
+      if (!pre) return;
+      var text = pre.innerText;
+      var done = function () {
+        btn.textContent = '已复制';
+        btn.classList.add('done');
+        setTimeout(function () { btn.textContent = '复制'; btn.classList.remove('done'); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  // 滚动淡入
+  var items = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    items.forEach(function (el) {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(14px)';
+      el.style.transition = 'opacity .6s ease, transform .6s cubic-bezier(.22,.61,.36,1)';
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'none';
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    items.forEach(function (el) { io.observe(el); });
+  }
+
+  // 导航高亮
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav nav a[href^="#"]'));
+  var maps = links.map(function (a) {
+    return { a: a, el: document.querySelector(a.getAttribute('href')) };
+  }).filter(function (m) { return m.el; });
+  if ('IntersectionObserver' in window && maps.length) {
+    var current = null;
+    var navObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var hit = maps.filter(function (m) { return m.el === e.target; })[0];
+        if (!hit) return;
+        if (current) current.classList.remove('active');
+        hit.a.classList.add('active');
+        current = hit.a;
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    maps.forEach(function (m) { navObs.observe(m.el); });
+  }
+})();
+</script>
+</body>
+</html>

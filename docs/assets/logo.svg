@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="UMD-EPUB">
+  <rect width="512" height="512" rx="112" fill="#b4472e"/>
+  <g fill="none" stroke="#fdf8f2" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 168c-28-26-66-38-112-38-14 0-26 12-26 26v168c0 14 12 26 26 26 46 0 84 12 112 38 28-26 66-38 112-38 14 0 26-12 26-26V156c0-14-12-26-26-26-46 0-84 12-112 38z"/>
+    <path d="M256 168v200"/>
+  </g>
+  <g fill="none" stroke="#f2d9c8" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M300 232h64M300 286h64"/>
+  </g>
+</svg>
