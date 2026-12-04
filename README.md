@@ -1,5 +1,9 @@
 # UMD-EPUB 一键转换（Windows 拖拽版）
 
+## 🌐 说明书：[点击这里查看](https://evenenenn.github.io/UMD-EPUB-OneClick/)
+
+> 图文版使用手册，浏览器直接打开，手机也能看。打不开（Pages 还没生效）时，双击仓库里的 [`docs/index.html`](docs/index.html) 效果完全一样。
+
 ![platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-4b5563)
 ![python](https://img.shields.io/badge/Python-3.8%2B-2f6f6a)
 ![dependencies](https://img.shields.io/badge/依赖-零-b4472e)
@@ -12,7 +16,7 @@
 
 ![网页版说明书预览](docs/assets/preview.png)
 
-**网页版说明书**：[`docs/index.html`](docs/index.html)（可直接部署到 GitHub Pages，见文末）
+**网页版说明书**：[在线查看](https://evenenenn.github.io/UMD-EPUB-OneClick/) ｜ 本地文件 [`docs/index.html`](docs/index.html)（可直接部署到 GitHub Pages，见文末）
 
 ---
 
@@ -262,12 +266,10 @@ bat 这一层只做三件事：找到 Python、找到内核、把文件路径和
 `docs/index.html` 是一个单文件、零外部依赖的说明页（浅色主题，手机也能看）。
 
 部署到 GitHub Pages：仓库 **Settings → Pages → Source 选 `Deploy from a branch` → 分支 `main`、目录 `/docs` → Save**，
-一两分钟后即可通过 `https://<你的用户名>.github.io/<仓库名>/` 访问。
+一两分钟后即可通过 `https://evenenenn.github.io/UMD-EPUB-OneClick/` 访问。
 
-发布前建议改两处占位：
-
-- `docs/index.html` 顶部导航里 GitHub 按钮的地址（现在是 `https://github.com/your-name/UMD-EPUB-OneClick`）；
-- 如果仓库名不叫 `UMD-EPUB-OneClick`，把本 README 和页面里提到仓库名的地方一并替换。
+页面里的仓库地址已按 `https://github.com/evenenenn/UMD-EPUB-OneClick` 填好（导航的 GitHub 按钮即指向它），不需要再改。
+日后换账号或改仓库名时，需同步三处：`docs/index.html` 导航按钮的地址、本 README 里的地址、以及上面的 Pages 访问路径。
 
 ---
 
