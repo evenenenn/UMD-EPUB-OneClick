@@ -2,7 +2,7 @@
 
 ## 🌐 说明书：[点击这里查看](https://evenenenn.github.io/UMD-EPUB-OneClick/)
 
-> 图文版使用手册，浏览器直接打开，手机也能看。打不开（Pages 还没生效）时，双击仓库里的 [`docs/index.html`](docs/index.html) 效果完全一样。
+> 图文版使用手册
 
 
 
@@ -256,8 +256,8 @@ bat 这一层只做三件事：找到 Python、找到内核、把文件路径和
 
 ## 来源、许可与声明
 
-- **项目沿革**：转换内核来自 [Bio-Laser/UMD\_Converter](https://github.com/Bio-Laser/UMD_Converter)（原作者 **Bio-Laser**，MIT），是个纯命令行工具；本项目由 **evenenenn** 在它之上加了拖拽外壳、默认补图、批量处理与中文提示，并把内核内置进 `converter\`。旧仓库仍可单独作为 CLI 使用。
-- **许可**：整体以 **MIT** 发布，全文见 [LICENSE](LICENSE)。开头两行分别署名 `Copyright (c) 2026 Bio-Laser (original UMD_Converter core)` 与 `Copyright (c) 2026 evenenenn (OneClick shell and modifications)`——内核的版权始终属于 Bio-Laser，本项目新增的外壳与文档属于 evenenenn。`converter\LICENSE` 是上游自带的同一份许可，保留原样以供追溯，**不要删**。更详细的来源说明见 [NOTICE.md](NOTICE.md)。
+- **项目沿革**：转换内核来自 [Bio-Laser/UMD\_Converter](https://github.com/Bio-Laser/UMD_Converter)（原作者 **Bio-Laser**，MIT），是个纯命令行工具；本项目由 **evenenenn** 在它之上加了拖拽外壳、默认补图、批量处理与中文提示，并把内核内置进 `converter\`目录。
+- **许可**：本项目整体遵循 **MIT** 开源协议，全文见 [LICENSE](LICENSE)。为了明确版权，开头两行分别署名 `Copyright (c) 2026 Bio-Laser (original UMD_Converter core)` 与 `Copyright (c) 2026 evenenenn (OneClick shell and modifications)`——内核的版权始终属于 Bio-Laser，本项目新增的外壳与文档属于 evenenenn。`converter\LICENSE` 是上游自带的同一份许可，保留原样以供追溯，**不要删**。更详细的来源说明见 [NOTICE.md](NOTICE.md)。
 - **再分发**：MIT 只要求保留版权声明。你可以把整个文件夹打包给别人，也可以只取 `converter\` 当 Python 库用，只要不删掉 `LICENSE`。
 - 本工具只做**格式转换**，不提供、不托管、不分发任何书籍内容。转换的书籍与插图的版权归原作者与出版方所有；请只在你自己合法持有内容的前提下使用，不要二次分发转换结果。
 - 联网功能会访问第三方站点（轻小说文库），请自行遵守该站点的使用条款。
