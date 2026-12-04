@@ -4,19 +4,22 @@
 
 > 图文版使用手册，浏览器直接打开，手机也能看。打不开（Pages 还没生效）时，双击仓库里的 [`docs/index.html`](docs/index.html) 效果完全一样。
 
-![platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-4b5563)
-![python](https://img.shields.io/badge/Python-3.8%2B-2f6f6a)
-![dependencies](https://img.shields.io/badge/依赖-零-b4472e)
-[![license](https://img.shields.io/badge/license-MIT-8a8f98)](LICENSE)
 
-> 把 `.umd` 电子书**拖到 bat 图标上松手**，几秒后同一个文件夹里就多出一个**带封面、带插图**的 `.epub`。
+
+![platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-4b5563)
+
+![python](https://img.shields.io/badge/Python-3.8%2B-2f6f6a)
+
+![dependencies](https://img.shields.io/badge/依赖-零-b4472e)
+
+![license](https://img.shields.io/badge/license-MIT-8a8f98)
+
+> 把 `.umd` 电子书**拖到 bat 图标上松手**，几秒后同一个文件夹里就多出一个**带封面、带插图**的 `.epub`。  
 > 不用记命令、不用装一堆软件、不用忍受转出来只有纯文字的版本。
 
 仓库自带转换内核（`converter\`，纯 Python + 标准库）：**解压就能用**，不需要 `pip install`，也不需要先跑个脚本去下载零件。
 
 ![网页版说明书预览](docs/assets/preview.png)
-
-**网页版说明书**：[在线查看](https://evenenenn.github.io/UMD-EPUB-OneClick/) ｜ 本地文件 [`docs/index.html`](docs/index.html)（可直接部署到 GitHub Pages，见文末）
 
 ---
 
@@ -40,15 +43,15 @@
 
 UMD 是掌上书院那个年代（2005 年前后）的电子书格式，今天几乎没人再维护它的生态：
 
-| 场景 | 没有这个工具 | 用了这个工具 |
-| --- | --- | --- |
-| 把老 UMD 放进多看 / 微信读书 / Apple Books / Kindle | 打不开，或排版散架 | 得到通用性最好的 EPUB，直接导入 |
-| 轻小说文库下载的 UMD，插画在哪 | 正文只有 `（插图003）` 占位符，图全丢 | 按书号自动回站抓图，按卷写进对应章节 |
-| 封面 | EPUB 里没有封面，书架上全是灰块 | 自动补封面 |
-| 操作 | `python umd2epub.py 2451.umd --fetch-illustrations --book-id 2451 --force`，每次都要翻文档 | 拖一下 |
-| 一次转十本 | 写循环，或者敲十遍 | 十本一起拖进去 |
-| 中文路径 / 中文文件名 | 编码一变就报错 | 全程按控制台代码页处理，中文名照转 |
-| 出错了 | 一堆看不懂的栈信息 | 中文提示 + 失败不影响其它文件 |
+| 场景                                        | 没有这个工具                                                                             | 用了这个工具             |
+| ----------------------------------------- | ---------------------------------------------------------------------------------- | ------------------ |
+| 把老 UMD 放进多看 / 微信读书 / Apple Books / Kindle | 打不开，或排版散架                                                                          | 得到通用性最好的 EPUB，直接导入 |
+| 轻小说文库下载的 UMD，插画在哪                         | 正文只有 `（插图003）` 占位符，图全丢                                                             | 按书号自动回站抓图，按卷写进对应章节 |
+| 封面                                        | EPUB 里没有封面，书架上全是灰块                                                                 | 自动补封面              |
+| 操作                                        | `python umd2epub.py 2451.umd --fetch-illustrations --book-id 2451 --force`，每次都要翻文档 | 拖一下                |
+| 一次转十本                                     | 写循环，或者敲十遍                                                                          | 十本一起拖进去            |
+| 中文路径 / 中文文件名                              | 编码一变就报错                                                                            | 全程按控制台代码页处理，中文名照转  |
+| 出错了                                       | 一堆看不懂的栈信息                                                                          | 中文提示 + 失败不影响其它文件   |
 
 一句话：**它把"格式转换"从一件需要看文档的技术活，变成了一件可以教给家里任何人的操作。**
 
@@ -117,11 +120,9 @@ UMD 是掌上书院那个年代（2005 年前后）的电子书格式，今天�
 
 1. **搜索并进入书目页**。地址形如 `https://www.wenku8.net/book/2451.htm`，末尾那串数字就是**书号**，后面补封面和插图全靠它定位。
 2. **点「UMD全本下载」**。书目页标题下面那排下载入口里有四个：TXT 简繁分卷 / TXT 简繁全本 / **UMD 全本下载** / JAR 全本下载，选 UMD 那个。地址形如：
-
    ```
    https://www.wenku8.net/modules/article/packshow.php?id=2451&type=umd
    ```
-
 3. **登录，取回 `.umd`**。下载页需要文库账号（免费注册），登录后才给下载链接。拿到的是 `.umd`；如果是压缩包，先解压出里面那一个。
 4. **（建议）把文件名改成书号**，例如 `2451.umd`，插图就能自动对上；不想改名也行，转的时候用 `--book-id 2451` 指定。
 
@@ -136,15 +137,15 @@ UMD 是掌上书院那个年代（2005 年前后）的电子书格式，今天�
 
 ## 仓库里都有什么
 
-| 文件 | 干什么 |
-| --- | --- |
-| `一键转换.bat` | **主入口**。拖 `.umd` 到这里：转成 EPUB，并联网补封面、补插图 |
-| `一键转换-不联网.bat` | 同样的界面，但只做纯本地转换，一个网络请求都不发 |
-| `检查环境.bat` | 出问题先点它：系统 / Python / 内核三项状态一次看清 |
-| `docs/index.html` | 网页版说明书，单文件、无外部依赖，可直接上 GitHub Pages |
-| `converter/` | **内置转换内核**（Python，MIT）：UMD 解析、插图抓取、EPUB 打包，附单元测试 |
-| `LICENSE` / `NOTICE.md` | 许可与来源说明：内核 © Bio-Laser，外壳与文档 © evenenenn |
-| `.cache/` | 插图与封面缓存，中断后重跑不会重复下载 |
+| 文件                      | 干什么                                              |
+| ----------------------- | ------------------------------------------------ |
+| `一键转换.bat`              | **主入口**。拖 `.umd` 到这里：转成 EPUB，并联网补封面、补插图          |
+| `一键转换-不联网.bat`          | 同样的界面，但只做纯本地转换，一个网络请求都不发                         |
+| `检查环境.bat`              | 出问题先点它：系统 / Python / 内核三项状态一次看清                  |
+| `docs/index.html`       | 网页版说明书，单文件、无外部依赖，可直接上 GitHub Pages               |
+| `converter/`            | **内置转换内核**（Python，MIT）：UMD 解析、插图抓取、EPUB 打包，附单元测试 |
+| `LICENSE` / `NOTICE.md` | 许可与来源说明：内核 © Bio-Laser，外壳与文档 © evenenenn         |
+| `.cache/`               | 插图与封面缓存，中断后重跑不会重复下载                              |
 
 ## 进阶用法
 
@@ -171,55 +172,55 @@ python umd2epub.py *.umd
 
 完整参数表见 [`converter/README.md`](converter/README.md)。几个常用的：
 
-| 参数 | 作用 |
-| --- | --- |
-| `--fetch-illustrations` | 联网抓插图，同时补封面 |
-| `--book-id N` | 指定书号（文件名不是纯数字时用） |
-| `--force` | 覆盖已存在的同名 EPUB |
-| `--split-chars N` | 单个 XHTML 的最大字符数，默认 20000，`0` 为不分片 |
+| 参数                          | 作用                                         |
+| --------------------------- | ------------------------------------------ |
+| `--fetch-illustrations`     | 联网抓插图，同时补封面                                |
+| `--book-id N`               | 指定书号（文件名不是纯数字时用）                           |
+| `--force`                   | 覆盖已存在的同名 EPUB                              |
+| `--split-chars N`           | 单个 XHTML 的最大字符数，默认 20000，`0` 为不分片          |
 | `--illustrations-cache DIR` | 插图缓存目录，默认在输入文件旁建 `.umd2epub-illustrations` |
 
 **退出码**（批量时以最严重的那个为准）：
 
-| 码 | 含义 |
-| --- | --- |
-| 0 | 成功 |
-| 1 | 其它错误（读写失败等） |
-| 2 | 命令行用法错误 |
-| 3 | 不是 UMD 文件，或文件损坏 |
-| 4 | 不支持的变体（漫画型） |
+| 码 | 含义                   |
+| - | -------------------- |
+| 0 | 成功                   |
+| 1 | 其它错误（读写失败等）          |
+| 2 | 命令行用法错误              |
+| 3 | 不是 UMD 文件，或文件损坏      |
+| 4 | 不支持的变体（漫画型）          |
 | 5 | 输出文件已存在（加 `--force`） |
 
 ## 常见问题
 
-**双击 bat 窗口一闪就没了？**
+**双击 bat 窗口一闪就没了？**  
 先双击 `检查环境.bat`，它会告诉你缺什么。窗口闪退基本只有三种原因：没装 Python、没勾 PATH、没放转换器。
 
-**提示"没有检测到 Python 3"？**
+**提示"没有检测到 Python 3"？**  
 重装 Python 时勾上 `Add python.exe to PATH`。已经装了但没勾，重装一次最省事。
 
-**转出来没有插图，只提示"无法推断书号"？**
+**转出来没有插图，只提示"无法推断书号"？**  
 文件名不是纯数字。把文件改成书号（`2451.umd`），或者用命令行加 `--book-id 2451`。
 
-**抓图很慢，正常吗？**
+**抓图很慢，正常吗？**  
 正常。单张图几百 KB，整本几十到上百张，十几分钟很常见。带上缓存目录（本工具默认就会用 `.cache\`），中断后重跑会跳过已下载的图。
 
-**抓图失败会不会毁掉转换？**
+**抓图失败会不会毁掉转换？**  
 不会。抓取失败只打印提示，然后按"无插图 / 无封面"继续生成 EPUB，本地解析和打包不受影响。
 
-**中文显示成乱码？**
+**中文显示成乱码？**  
 bat 会把控制台切到中文代码页（936）以保证提示正常。若你的终端被改成了 UTF-8 且字体不支持，换用 Windows Terminal 或改回默认字体即可；EPUB 文件本身的内容不受影响。
 
-**杀毒软件报警？**
+**杀毒软件报警？**  
 bat 是纯文本，右击 → 编辑 就能看到全部内容；PowerShell 脚本也只有"下载解压复制"三件事。不放心可以全程手动操作，bat 自身只负责传参，网络请求只在联网模式下由转换器发出。
 
-**支持漫画型 UMD 吗？**
+**支持漫画型 UMD 吗？**  
 不支持，遇到会明确报错（退出码 4），不会产出"能打开但内容坏了"的 EPUB。原因见 [`converter/README.md`](converter/README.md)：该变体从未有公开规范，也没有可验证的样本。
 
-**macOS / Linux 能用吗？**
+**macOS / Linux 能用吗？**  
 bat 是 Windows 专用，但转换器本身跨平台，直接 `python umd2epub.py 书.umd` 即可。
 
-**会把我的书上传吗？**
+**会把我的书上传吗？**  
 不会。除了你主动使用联网补图模式时对站点发起的图片请求，没有任何数据离开本机。
 
 ## 它是怎么做到的
@@ -255,21 +256,11 @@ bat 这一层只做三件事：找到 Python、找到内核、把文件路径和
 
 ## 来源、许可与声明
 
-- **项目沿革**：转换内核来自 [Bio-Laser/UMD_Converter](https://github.com/Bio-Laser/UMD_Converter)（原作者 **Bio-Laser**，MIT），是个纯命令行工具；本项目由 **evenenenn** 在它之上加了拖拽外壳、默认补图、批量处理与中文提示，并把内核内置进 `converter\`。旧仓库仍可单独作为 CLI 使用。
+- **项目沿革**：转换内核来自 [Bio-Laser/UMD\_Converter](https://github.com/Bio-Laser/UMD_Converter)（原作者 **Bio-Laser**，MIT），是个纯命令行工具；本项目由 **evenenenn** 在它之上加了拖拽外壳、默认补图、批量处理与中文提示，并把内核内置进 `converter\`。旧仓库仍可单独作为 CLI 使用。
 - **许可**：整体以 **MIT** 发布，全文见 [LICENSE](LICENSE)。开头两行分别署名 `Copyright (c) 2026 Bio-Laser (original UMD_Converter core)` 与 `Copyright (c) 2026 evenenenn (OneClick shell and modifications)`——内核的版权始终属于 Bio-Laser，本项目新增的外壳与文档属于 evenenenn。`converter\LICENSE` 是上游自带的同一份许可，保留原样以供追溯，**不要删**。更详细的来源说明见 [NOTICE.md](NOTICE.md)。
 - **再分发**：MIT 只要求保留版权声明。你可以把整个文件夹打包给别人，也可以只取 `converter\` 当 Python 库用，只要不删掉 `LICENSE`。
 - 本工具只做**格式转换**，不提供、不托管、不分发任何书籍内容。转换的书籍与插图的版权归原作者与出版方所有；请只在你自己合法持有内容的前提下使用，不要二次分发转换结果。
 - 联网功能会访问第三方站点（轻小说文库），请自行遵守该站点的使用条款。
-
-## 网页版说明书
-
-`docs/index.html` 是一个单文件、零外部依赖的说明页（浅色主题，手机也能看）。
-
-部署到 GitHub Pages：仓库 **Settings → Pages → Source 选 `Deploy from a branch` → 分支 `main`、目录 `/docs` → Save**，
-一两分钟后即可通过 `https://evenenenn.github.io/UMD-EPUB-OneClick/` 访问。
-
-页面里的仓库地址已按 `https://github.com/evenenenn/UMD-EPUB-OneClick` 填好（导航的 GitHub 按钮即指向它），不需要再改。
-日后换账号或改仓库名时，需同步三处：`docs/index.html` 导航按钮的地址、本 README 里的地址、以及上面的 Pages 访问路径。
 
 ---
 
