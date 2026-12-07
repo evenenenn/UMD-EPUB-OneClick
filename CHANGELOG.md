@@ -19,6 +19,7 @@
 
 - `README.md`：解决什么问题、与手动敲命令的差别、三步上手、UMD 从哪来、参数与退出码、常见问题、原理、限制、来源与许可。
 - `README.md` 顶部置顶「🌐 说明书：点击这里查看」入口，直达 GitHub Pages 上的网页版说明书（附本地 `docs/index.html` 兜底链接）。
+- `README.md`「第 1 步」改为「确认 Python」：先查 `python --version` / `py --version`，按结果分四种情况给处理办法（已装好、没装、弹微软商店、版本过老），已装过的人可直接跳过安装。
 - `docs/index.html`：单文件网页版说明书，零外部依赖，可直接部署到 GitHub Pages，含手机端适配。
 - `NOTICE.md`：项目沿革、代码构成与许可说明。
 
